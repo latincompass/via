@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="_图层_1" data-name="图层 1" viewBox="0 0 277.8 277.8" width="277.8" height="277.8"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><defs>
+    <style>
+      .cls-1 {
+        fill: #3e3a39;
+      }
+
+      .cls-2 {
+        fill: #86dddf;
+      }
+    </style>
+  </defs><circle class="cls-2" cx="138.9" cy="138.9" r="138.9"></circle><g>
+    <path class="cls-1" d="M70.12,200.11h-18.3v-122.42h18.3v122.42Z"></path>
+    <path class="cls-1" d="M149.85,78.86l-48.34,121.25h-16.66v-1.1l48.34-121.33h16.66v1.17Z"></path>
+    <path class="cls-1" d="M225.98,188.92c0,7.46-3.7,11.19-11.11,11.19h-39.74c-7.25,0-10.87-3.73-10.87-11.19v-99.97c0-7.51,3.62-11.27,10.87-11.27h39.74c7.4,0,11.11,3.76,11.11,11.27v99.97ZM207.67,184.39v-90.98h-25.11v90.98h25.11Z"></path>
+  </g><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
+@media (prefers-color-scheme: dark) { :root { filter: none; } }
+</style></svg>

@@ -1,5 +1,7 @@
 # VIA（BIOI 定制版）本地完整镜像站
 
+> 在线访问（GitHub Pages）：**https://latincompass.github.io/via/**
+
 这是对 `https://bioi.io/via/` 的完整本地化镜像 —— **BASIC I/O INSTRUMENTS 定制版 VIA 键盘配置器**（the-via-app 的 `bioi` 分支，Vite + React 单页应用）。
 
 本目录包含原站全部前端构建产物、字体、3D 模型、Draco 解码器，以及完整的 2103 个键盘定义 JSON。除浏览器硬件授权外，**不依赖任何外部网络资源**，可完全离线运行。

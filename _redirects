@@ -1,0 +1,4 @@
+# Cloudflare Pages rules: serve the site under the /via/ prefix without moving files.
+/ /via/ 302
+/via /via/ 302
+/via/* /:splat 200

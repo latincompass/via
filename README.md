@@ -137,6 +137,50 @@ PY
 
 方式 A / B 部署成功后，在 Settings → Pages → Custom domain 填入域名并在 DNS 添加 CNAME 记录即可；只要站点仍挂载在 `/via/` 路径下就无需改代码。
 
+> 注意：国内网络直连 GitHub Pages（Fastly）实测被严重限速（约 4~5 KB/s，1.8MB 的 JS 需要数分钟，表现为白屏仅剩背景色）。如果面向国内访问，建议改用下文的 Cloudflare Pages 或国内对象存储 + CDN。
+
+---
+
+## 部署到 Cloudflare Pages
+
+Cloudflare Pages 免费、自动 HTTPS、国内访问速度明显好于 GitHub Pages（本机实测 Cloudflare 直连约 3.6 MB/s）。本仓库已包含 `_redirects` 文件，**无需改动任何代码、也无需构建命令**。
+
+### 步骤
+
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左侧 **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+2. 授权 GitHub 并选择仓库 `latincompass/via` → **Begin setup**
+3. 按下表填写：
+
+| 配置项 | 值 |
+|---|---|
+| Project name | `via`（若被占用会自动加后缀，得到 `via-xxx.pages.dev`） |
+| Production branch | `main` |
+| Framework preset | `None` |
+| Build command | 留空 |
+| Build output directory | `/` |
+
+4. 点击 **Save and Deploy**，等待 1~2 分钟。
+
+### 访问地址
+
+部署完成后访问 **`https://<项目名>.pages.dev/via/`**（注意带 `/via/`，根路径会 302 自动跳到 `/via/`）。
+
+### `_redirects` 说明
+
+Cloudflare Pages 以站点根路径托管仓库文件，而 VIA 代码使用 `/via/...` 绝对路径，因此仓库根目录的 `_redirects` 做了重写：
+
+```text
+/           /via/      302    # 根路径跳转到 /via/
+/via        /via/      302    # 补全结尾斜杠
+/via/*      /:splat    200    # /via/assets/x.js -> /assets/x.js（内部重写，地址栏不变）
+```
+
+`/via/settings` 之类的子路由未命中静态文件时，会回退到 `404.html`（内容同 `index.html`），SPA 路由正常渲染。
+
+### 自定义域名（可选）
+
+Pages 项目 → **Custom domains** → **Add domain**，输入子域名并按提示添加 CNAME 记录；绑定后访问 `https://你的域名/via/` 即可。若 `*.pages.dev` 在某些运营商下访问不佳，绑定自有域名通常更稳定。
+
 ---
 
 ## 目录结构
@@ -146,6 +190,7 @@ via-site/
 ├── index.html                          # SPA 入口（已改为本地字体 CSS）
 ├── 404.html                            # 内容同 index.html，用于 GitHub Pages 的 SPA 刷新回退
 ├── .nojekyll                           # 关闭 GitHub Pages 的 Jekyll 处理
+├── _redirects                          # Cloudflare Pages 重写规则（/via/* -> /*）
 ├── server.py                           # 本地静态服务器（零依赖）
 ├── favicon.* / apple-touch-icon.png    # 站点图标
 ├── android-chrome-*.png
@@ -255,7 +300,27 @@ via-site/
 
 - **改端口**：`python server.py 9000`，或直接改 `server.py` 中 `default=8080`。
 - **挂到 Nginx / 其他静态托管**：把本目录内容部署到站点的 `/via/` 路径下即可；`/via/...` 绝对路径与 `Router base` 无需改动。也可以去掉 `/via/` 前缀统一改写到根路径，但需要同步调整 `index.html`、JS 内的 `/via/...` 路径以及 `server.py` 的重写逻辑。
-- **新增键盘定义**：把 JSON 放入 `definitions/v2/` 或 `definitions/v3/`，文件名 `<vendorId*65536+productId>.json`，并确认对应 ID 已加入 `supported_kbs.json`；必要时更新 `index.html` 的 `data-hash` 触发客户端重新同步索引。
+- **新增键盘定义**：把 JSON 放入 `definitions/v2/` 或 `definitions/v3/`，文件名 `<vendorId*65536+productId>.json`，并确认对应 ID 已加入 `supported_kbs.json` 对应协议的数组；改完 `supported_kbs.json` 后修改 `index.html` / `404.html` 中 `definition_hash` 的 `data-hash`（任意不同字符串即可），触发浏览器重新同步索引。
+
+### 键盘定义 V3 最小格式（以 RAMA WORKS M6-B 为例）
+
+VIA V3 设备（协议号 ≥ 11）只读取 `definitions/v3/<vendorId*65536+productId>.json`，即使已有同 ID 的 `v2` 定义也不会回退。V3 定义必须包含以下 7 个字段：
+
+```json
+{
+  "name": "RAMA WORKS M6-B",
+  "vendorProductId": 1379991659,
+  "firmwareVersion": 0,
+  "menus": [],
+  "keycodes": [],
+  "matrix": {"rows": 1, "cols": 6},
+  "layouts": {"width": 3, "height": 2, "optionKeys": {}, "keys": ["..."]}
+}
+```
+
+本例对应 `VID 0x5241 / PID 0x006B`：`0x5241 * 65536 + 0x006B = 1379991659`，文件为 `definitions/v3/1379991659.json`（已内置）。`menus` / `keycodes` 可先留空数组保证识别与键位编辑；若固件实现了 QMK RGBLIGHT 菜单，可改为 `["qmk_rgblight"]` 与 `["qmk_rgblight_keycodes"]` 启用灯效。`layouts` 和 `matrix` 可直接从同 ID 的 `v2` 定义复制。
+
+临时调试也可以不部署：在 VIA 的「设计」标签页中直接上传该 JSON 文件加载定义。
 - **自定义主题**：默认主题名与取色在 `index-30fb8a5e.js` 的 `THEMES` 常量中（`BIOI`、`NORD`、`OLIVIA_DARK`、`OLIVE` 等），主题色也可通过 `supported_kbs.json` 的 `theme` 字段下发到设备端灯效。
 - **调试 HID 报文**：控制台执行 `window.__getLogs()` 可查看 VIA 命令收发日志。
 

@@ -1,5 +1,8 @@
 # VIA（BIOI 定制版）本地完整镜像站
 
+我的键盘2089319575.json是Latin6RGBUSB版本，2089319578.json是Latin17RGB版本；RAMA-6revB是v3目录， 1379991659.json
+
+
 > 在线访问（GitHub Pages）：**https://latincompass.github.io/via/**
 
 这是对 `https://bioi.io/via/` 的完整本地化镜像 —— **BASIC I/O INSTRUMENTS 定制版 VIA 键盘配置器**（the-via-app 的 `bioi` 分支，Vite + React 单页应用）。
